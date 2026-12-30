@@ -36,10 +36,14 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { name, color } = body;
+    const { name, color, countsTowardsBalance = true } = body;
 
     if (!name || typeof name !== 'string' || name.trim().length === 0) {
       return NextResponse.json({ error: 'Name is required' }, { status: 400 });
+    }
+
+    if (typeof countsTowardsBalance !== 'boolean') {
+      return NextResponse.json({ error: 'countsTowardsBalance must be a boolean' }, { status: 400 });
     }
 
     const location = await prisma.location.create({
@@ -47,6 +51,7 @@ export async function POST(request: NextRequest) {
         userId: session.user.id,
         name: name.trim(),
         color: color || null,
+        countsTowardsBalance,
       },
     });
 
@@ -66,7 +71,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { id, name, color } = body;
+    const { id, name, color, countsTowardsBalance } = body;
 
     if (!id || typeof id !== 'string') {
       return NextResponse.json({ error: 'Location ID is required' }, { status: 400 });
@@ -84,7 +89,7 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'Location not found' }, { status: 404 });
     }
 
-    const updateData: { name?: string; color?: string | null } = {};
+    const updateData: { name?: string; color?: string | null; countsTowardsBalance?: boolean } = {};
 
     if (name !== undefined) {
       if (typeof name !== 'string' || name.trim().length === 0) {
@@ -95,6 +100,16 @@ export async function PATCH(request: NextRequest) {
 
     if (color !== undefined) {
       updateData.color = color || null;
+    }
+
+    if (countsTowardsBalance !== undefined) {
+      if (typeof countsTowardsBalance !== 'boolean') {
+        return NextResponse.json(
+          { error: 'countsTowardsBalance must be a boolean' },
+          { status: 400 }
+        );
+      }
+      updateData.countsTowardsBalance = countsTowardsBalance;
     }
 
     const location = await prisma.location.update({

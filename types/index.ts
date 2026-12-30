@@ -19,6 +19,17 @@ export interface Location {
   userId: string;
   name: string;
   color: string | null;
+  countsTowardsBalance: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface Trip {
+  id: string;
+  userId: string;
+  name: string;
+  startDate: string;
+  endDate: string;
   createdAt: Date;
   updatedAt: Date;
 }

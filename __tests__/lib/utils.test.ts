@@ -46,6 +46,12 @@ describe('utils', () => {
   });
 
   describe('isValidDate', () => {
+    it('should return false for a day the month does not have', () => {
+      expect(isValidDate('2026-02-30')).toBe(false);
+      expect(isValidDate('2026-04-31')).toBe(false);
+      expect(isValidDate('2028-02-29')).toBe(true);
+    });
+
     it('should return true for valid YYYY-MM-DD format', () => {
       expect(isValidDate('2024-01-15')).toBe(true);
       expect(isValidDate('2024-12-31')).toBe(true);
@@ -62,10 +68,6 @@ describe('utils', () => {
 
     it('should return false for invalid dates', () => {
       expect(isValidDate('2024-13-01')).toBe(false);
-      // Note: JavaScript Date constructor is lenient and rolls over invalid dates
-      // '2024-02-30' becomes '2024-03-01', so it's technically a valid date string
-      // The current implementation validates format and parseability, not calendar validity
-      expect(isValidDate('2024-02-30')).toBe(true); // This is the actual behavior
     });
   });
 

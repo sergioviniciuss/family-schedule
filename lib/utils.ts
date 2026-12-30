@@ -63,6 +63,7 @@ export function isValidDate(dateString: string): boolean {
   const regex = /^\d{4}-\d{2}-\d{2}$/;
   if (!regex.test(dateString)) return false;
   const date = new Date(dateString);
-  return date instanceof Date && !isNaN(date.getTime());
+  // A day the month does not have, such as 30 February, rolls over to the next month
+  return !isNaN(date.getTime()) && date.toISOString().startsWith(dateString);
 }
 
