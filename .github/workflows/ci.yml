@@ -40,8 +40,8 @@ jobs:
       - name: Setup Test Database
         run: yarn prisma db push --force-reset --skip-generate
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL || 'file:./test.db' }}
-          TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL || 'file:./test.db' }}
+          DATABASE_URL: file:./test.db
+          TEST_DATABASE_URL: file:./test.db
 
       - name: TypeScript Check
         run: yarn type-check
@@ -55,8 +55,8 @@ jobs:
         run: yarn test:ci
         continue-on-error: false
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL || 'file:./test.db' }}
-          TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL || 'file:./test.db' }}
+          DATABASE_URL: file:./test.db
+          TEST_DATABASE_URL: file:./test.db
           NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET || 'test-secret-key-for-ci-only' }}
 
       - name: Report Coverage
@@ -71,7 +71,7 @@ jobs:
         run: yarn build
         continue-on-error: false
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL || 'file:./test.db' }}
+          DATABASE_URL: file:./test.db
           NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET || 'test-secret-key-for-ci-only' }}
           NEXTAUTH_URL: ${{ secrets.NEXTAUTH_URL || 'http://localhost:3000' }}
 
