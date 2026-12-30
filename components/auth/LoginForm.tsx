@@ -47,7 +47,7 @@ export const LoginForm = ({ mode, onModeChange }: LoginFormProps) => {
           throw new Error('Registration successful but login failed');
         }
 
-        router.push('/dashboard');
+        router.push('/trips');
         router.refresh();
       } else {
         const result = await signIn('credentials', {
@@ -64,7 +64,7 @@ export const LoginForm = ({ mode, onModeChange }: LoginFormProps) => {
           throw new Error('Invalid email or password');
         }
 
-        router.push('/dashboard');
+        router.push('/trips');
         router.refresh();
       }
     } catch (err) {

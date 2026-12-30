@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   formatDate,
-  getDateRange,
   isValidDate,
   cn,
   parseLocalDate,
@@ -26,22 +25,6 @@ describe('utils', () => {
 
     it.each([0, 23])('should keep the local calendar day at %i:30', (hour) => {
       expect(formatDate(new Date(2024, 0, 15, hour, 30))).toBe('2024-01-15');
-    });
-  });
-
-  describe('getDateRange', () => {
-    it('should return date range for last N days', () => {
-      const range = getDateRange(30);
-      expect(range.from).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(range.to).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    });
-
-    it('should have from date N days before to date', () => {
-      const range = getDateRange(7);
-      const from = new Date(range.from);
-      const to = new Date(range.to);
-      const diffDays = Math.floor((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24));
-      expect(diffDays).toBe(7);
     });
   });
 

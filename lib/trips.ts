@@ -174,3 +174,22 @@ export function balanceHint(
   const goal = (open + gap) % 2 === 0 ? 'end even' : 'end about even';
   return `${start} ${goal}, spend ${atLow} of the ${open} open nights at ${low.name} and ${open - atLow} at ${high.name}.`;
 }
+
+export function formatDay(date: string, options: Intl.DateTimeFormatOptions = {}): string {
+  return new Date(date).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    ...options,
+    timeZone: 'UTC',
+  });
+}
+
+export function formatRange(
+  from: string,
+  to: string,
+  options?: Intl.DateTimeFormatOptions
+): string {
+  return from === to
+    ? formatDay(from, options)
+    : `${formatDay(from, options)} – ${formatDay(to, options)}`;
+}

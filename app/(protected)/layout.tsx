@@ -22,28 +22,28 @@ export default async function ProtectedLayout({
           <div className="flex justify-between h-16">
             <div className="flex items-center">
               <Link
-                href="/dashboard"
-                className="text-xl font-bold text-gray-900 dark:text-gray-100"
+                href="/trips"
+                className="hidden text-xl font-bold sm:block text-gray-900 dark:text-gray-100"
               >
                 Family Schedule
               </Link>
-              <div className="ml-10 flex space-x-4">
+              <div className="ml-2 flex sm:ml-10 sm:space-x-4">
                 <Link
-                  href="/dashboard"
-                  className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  href="/trips"
+                  className="px-2 py-3 sm:px-3 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                 >
-                  Dashboard
+                  Trips
                 </Link>
                 <Link
                   href="/locations"
-                  className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  className="px-2 py-3 sm:px-3 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                 >
                   Locations
                 </Link>
               </div>
             </div>
             <div className="flex items-center">
-              <span className="text-sm text-gray-600 dark:text-gray-400 mr-4">
+              <span className="hidden text-sm text-gray-600 dark:text-gray-400 mr-4 md:inline">
                 {session.user.email}
               </span>
               <SignOutButton />

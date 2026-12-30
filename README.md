@@ -5,9 +5,10 @@ A fullstack Next.js application for tracking where you sleep during trips, helpi
 ## Features
 
 - **Authentication**: Secure email/password authentication using NextAuth
-- **Sleep Entry Tracking**: Log where you slept each night with a visual calendar
+- **Trips**: Give a trip its first and last night, and see the nights at each location
+- **Whole stays**: Log or plan several nights at once in the trip calendar
+- **Balance hint**: See how to split the open nights between two locations to end about even
 - **Location Management**: Create and manage multiple locations
-- **Statistics**: View aggregated stats showing nights spent at each location
 - **Responsive Design**: Works seamlessly on mobile and desktop
 
 ## Tech Stack
@@ -56,7 +57,7 @@ A fullstack Next.js application for tracking where you sleep during trips, helpi
 4. **Set up the database**:
    ```bash
    npx prisma generate
-   npx prisma migrate dev --name init
+   npx prisma migrate dev
    ```
 
 5. **Run the development server**:
@@ -71,7 +72,7 @@ A fullstack Next.js application for tracking where you sleep during trips, helpi
 1. Click "Sign Up" on the login page
 2. Create an account with your email and password
 3. Default locations ("Parents" and "In-laws") will be automatically created
-4. Start logging your sleep entries!
+4. Create a trip, then log its nights
 
 ## Available Scripts
 
@@ -92,16 +93,17 @@ family-schedule/
 ├── app/                    # Next.js app directory
 │   ├── api/               # API routes
 │   ├── (auth)/            # Auth routes (login)
-│   ├── (protected)/       # Protected routes (dashboard, locations)
+│   ├── (protected)/       # Protected routes (trips, locations)
 │   └── layout.tsx         # Root layout
 ├── components/            # React components
 │   ├── ui/               # Reusable UI components
 │   ├── auth/             # Authentication components
-│   ├── dashboard/        # Dashboard components
+│   ├── trips/            # Trip components
 │   └── locations/       # Location management components
 ├── lib/                  # Utility functions
 │   ├── auth.ts          # NextAuth configuration
 │   ├── prisma.ts        # Prisma client
+│   ├── trips.ts         # Night counts and balance hint
 │   └── utils.ts         # Helper functions
 ├── prisma/              # Database schema
 │   └── schema.prisma    # Prisma schema
@@ -113,7 +115,7 @@ family-schedule/
 
 The project includes comprehensive tests for:
 - API routes (locations, sleep entries)
-- React components (Calendar, LoginForm, StatsCard, etc.)
+- React components and pages (trips, LoginForm, etc.)
 - Utility functions
 - Authentication logic
 
@@ -131,6 +133,7 @@ yarn test:watch
 
 - **User**: Stores user accounts with email and hashed password
 - **Location**: Stores locations (e.g., "Parents", "In-laws") with optional color
+- **Trip**: Stores a name with the first and last night; its nights are the sleep entries in between
 - **SleepEntry**: Stores sleep entries with date and location reference
 
 ## API Endpoints
@@ -145,7 +148,14 @@ yarn test:watch
 - `PATCH /api/locations` - Update location
 - `DELETE /api/locations?id={id}` - Delete location (if no entries)
 
+### Trips
+- `GET /api/trips` - Get all trips
+- `POST /api/trips` - Create a trip
+- `PATCH /api/trips` - Update a trip
+- `DELETE /api/trips?id={id}` - Delete a trip and keep its nights
+
 ### Sleep Entries
+- `PUT /api/sleep-entries/range` - Set or clear the location for a range of nights
 - `GET /api/sleep-entries?from={date}&to={date}` - Get entries in date range
 - `POST /api/sleep-entries` - Create or update entry (upsert)
 
