@@ -20,8 +20,12 @@ describe('utils', () => {
     });
 
     it('should handle different date formats', () => {
-      const date = new Date('2024-12-31');
+      const date = new Date(2024, 11, 31);
       expect(formatDate(date)).toBe('2024-12-31');
+    });
+
+    it.each([0, 23])('should keep the local calendar day at %i:30', (hour) => {
+      expect(formatDate(new Date(2024, 0, 15, hour, 30))).toBe('2024-01-15');
     });
   });
 

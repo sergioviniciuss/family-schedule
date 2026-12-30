@@ -12,15 +12,19 @@ import { formatDate, getDateRange, parseLocalDate } from '@/lib/utils';
 export default function DashboardPage() {
   const [locations, setLocations] = React.useState<Location[]>([]);
   const [entries, setEntries] = React.useState<SleepEntryWithLocation[]>([]);
-  const [selectedDate, setSelectedDate] = React.useState<string>(formatDate(new Date()));
+  const [selectedDate, setSelectedDate] = React.useState<string>('');
+  const [today, setToday] = React.useState<string>('');
   const [selectedLocationId, setSelectedLocationId] = React.useState<string>('');
   const [dateFrom, setDateFrom] = React.useState<string>('');
   const [dateTo, setDateTo] = React.useState<string>('');
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
 
-  // Initialize date range
+  // Initialize dates in the browser, as the server may be in another timezone
   React.useEffect(() => {
+    const currentDate = formatDate(new Date());
+    setToday(currentDate);
+    setSelectedDate(currentDate);
     const range = getDateRange(60);
     setDateFrom(range.from);
     setDateTo(range.to);
@@ -156,7 +160,7 @@ export default function DashboardPage() {
                   type="date"
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
-                  max={formatDate(new Date())}
+                  max={today || undefined}
                 />
               </div>
               <div>

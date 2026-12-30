@@ -36,9 +36,10 @@ const mockEntries: SleepEntryWithLocation[] = [
 ];
 
 describe('Calendar', () => {
-  // Helper to create dates in local timezone to avoid timezone issues
-  const createLocalDate = (year: number, month: number, day: number) => {
-    return new Date(year, month - 1, day);
+  // Calendar reads the UTC day of Date props, so create dates at UTC midnight.
+  // Local midnight is still the previous day in UTC for timezones ahead of it.
+  const createUtcDate = (year: number, month: number, day: number) => {
+    return new Date(Date.UTC(year, month - 1, day));
   };
 
   it('should render calendar with month view', async () => {
@@ -46,8 +47,8 @@ describe('Calendar', () => {
       <Calendar
         entries={mockEntries}
         locations={mockLocations}
-        startDate={createLocalDate(2024, 1, 1)}
-        endDate={createLocalDate(2024, 1, 31)}
+        startDate={createUtcDate(2024, 1, 1)}
+        endDate={createUtcDate(2024, 1, 31)}
       />
     );
 
@@ -62,8 +63,8 @@ describe('Calendar', () => {
       <Calendar
         entries={mockEntries}
         locations={mockLocations}
-        startDate={createLocalDate(2024, 1, 1)}
-        endDate={createLocalDate(2024, 1, 31)}
+        startDate={createUtcDate(2024, 1, 1)}
+        endDate={createUtcDate(2024, 1, 31)}
       />
     );
 
@@ -85,8 +86,8 @@ describe('Calendar', () => {
         entries={mockEntries}
         locations={mockLocations}
         onDateSelect={handleDateSelect}
-        startDate={createLocalDate(2024, 1, 1)}
-        endDate={createLocalDate(2024, 1, 31)}
+        startDate={createUtcDate(2024, 1, 1)}
+        endDate={createUtcDate(2024, 1, 31)}
       />
     );
 
@@ -127,8 +128,8 @@ describe('Calendar', () => {
       <Calendar
         entries={mockEntries}
         locations={mockLocations}
-        startDate={createLocalDate(2024, 1, 1)}
-        endDate={createLocalDate(2024, 12, 31)}
+        startDate={createUtcDate(2024, 1, 1)}
+        endDate={createUtcDate(2024, 12, 31)}
       />
     );
 
@@ -147,6 +148,25 @@ describe('Calendar', () => {
   });
 
   describe('Timezone handling', () => {
+    it('should show and select the same day', async () => {
+      const handleDateSelect = vi.fn();
+      const user = userEvent.setup();
+
+      render(
+        <Calendar
+          entries={mockEntries}
+          locations={mockLocations}
+          onDateSelect={handleDateSelect}
+          startDate="2024-01-01"
+          endDate="2024-01-31"
+        />
+      );
+
+      // The entry for 2024-01-15 belongs on day 15
+      await user.click(screen.getByRole('button', { name: /^15\s*Parents$/ }));
+      expect(handleDateSelect).toHaveBeenCalledWith('2024-01-15');
+    });
+
     it('should handle date strings (YYYY-MM-DD format) correctly', async () => {
       // Test with date strings as they would come from the API
       render(

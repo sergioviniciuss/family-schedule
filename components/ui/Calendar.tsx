@@ -172,7 +172,8 @@ export const Calendar = ({
   };
 
   const isToday = (date: Date) => {
-    return formatDate(date) === formatDate(today);
+    // The server may be on a different day, so only mark today in the browser
+    return hasMounted && formatDate(date) === formatDate(today);
   };
 
   const handleDateClick = (date: Date) => {

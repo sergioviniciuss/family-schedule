@@ -2,6 +2,10 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 
+// Run tests ahead of UTC, where mixing up local and UTC days shows up at midnight.
+// CI machines use UTC, which hides those bugs. Set TZ to test another timezone.
+process.env.TZ ??= 'Europe/Berlin';
+
 export default defineConfig({
   plugins: [react()],
   test: {
