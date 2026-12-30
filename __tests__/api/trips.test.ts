@@ -93,6 +93,29 @@ describe('Trips API', () => {
     );
   });
 
+  it('should save only one of two overlapping trips sent at the same time', async () => {
+    const created = await Promise.all([
+      POST(request('POST', january)),
+      POST(request('POST', { ...january, name: 'Copy' })),
+    ]);
+    expect(created.map((response) => response.status).sort()).toEqual([201, 409]);
+    expect(await prisma.trip.count()).toBe(1);
+  });
+
+  it('should keep the old dates when two changes at the same time would overlap', async () => {
+    const add = async (startDate: string, endDate: string) =>
+      (await POST(request('POST', { name: startDate, startDate, endDate }))).json();
+    const first = await add('2026-03-01', '2026-03-05');
+    const second = await add('2026-03-20', '2026-03-25');
+    const changed = await Promise.all([
+      PATCH(request('PATCH', { ...first, endDate: '2026-03-12' })),
+      PATCH(request('PATCH', { ...second, startDate: '2026-03-10' })),
+    ]);
+    expect(changed.map((response) => response.status).sort()).toEqual([200, 409]);
+    const [later, earlier] = await (await GET()).json();
+    expect(earlier.endDate < later.startDate).toBe(true);
+  });
+
   it('should keep trips private to their owner', async () => {
     const trip = await (await POST(request('POST', january))).json();
     signIn(otherId);

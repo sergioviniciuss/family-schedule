@@ -31,8 +31,11 @@ export const SelectionBar = ({
   onCancel,
 }: SelectionBarProps) => {
   let hint = from > today ? 'Where will she sleep?' : 'Where did she sleep?';
-  if (loggedCount > 0) hint = `${formatNights(loggedCount)} already logged here will be replaced.`;
   if (!complete) hint = 'Tap another day to select more nights, or choose a location.';
+  if (loggedCount > 0) {
+    const warning = `${formatNights(loggedCount)} already logged here will be replaced.`;
+    hint = complete ? warning : `${warning} Tap another day to select more.`;
+  }
 
   return (
     <div
@@ -61,7 +64,7 @@ export const SelectionBar = ({
             {error}
           </p>
         )}
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="-mx-1 mt-2 flex max-h-44 flex-wrap gap-2 overflow-y-auto p-1">
           <LocationButtons locations={locations} onPick={onPick} disabled={saving} />
           {loggedCount > 0 && (
             <button

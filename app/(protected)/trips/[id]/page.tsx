@@ -22,12 +22,11 @@ import {
   toNights,
   toStays,
 } from '@/lib/trips';
-import { formatDate } from '@/lib/utils';
 
 export default function TripPage() {
   const { id } = useParams<{ id: string }>();
-  const { data, error, saving, load, saveNights } = useTripData();
-  const [selection, setSelection] = React.useState<Selection | null>(null);
+  const { data, today, error, saving, load, saveNights } = useTripData();
+  const [selected, setSelected] = React.useState<Selection | null>(null);
   const [saveError, setSaveError] = React.useState<string | null>(null);
   const [message, setMessage] = React.useState('');
 
@@ -43,7 +42,6 @@ export default function TripPage() {
   if (!trip) return <TripNotFound />;
 
   const { locations } = data;
-  const today = formatDate(new Date());
   const nights = toNights(trip, data.entries, today);
   const summary = summarize(nights);
   const hint = balanceHint(locations, summary);
@@ -51,8 +49,12 @@ export default function TripPage() {
   const stays = toStays(nights).reverse();
   const tonight = nights.find((night) => night.date === today);
 
+  // The trip may have been shortened somewhere else since the nights were selected
+  const selection =
+    selected && selected.from >= trip.startDate && selected.to <= trip.endDate ? selected : null;
+
   const select = (next: Selection | null) => {
-    setSelection(next);
+    setSelected(next);
     setSaveError(null);
   };
 
@@ -72,14 +74,14 @@ export default function TripPage() {
       setSaveError(problem);
       return;
     }
-    setSelection(null);
+    setSelected(null);
     const count = formatNights(countNights(from, to));
     const name = locations.find((location) => location.id === locationId)?.name;
     setMessage(name ? `Saved ${count} at ${name}` : `Cleared ${count}`);
   };
 
   return (
-    <div className={`mx-auto max-w-lg space-y-4 ${selection ? 'pb-64' : ''}`}>
+    <div className={`mx-auto max-w-lg space-y-4 ${selection ? 'pb-80' : ''}`}>
       <div>
         <div className="flex items-center justify-between text-sm text-blue-700 dark:text-blue-300">
           <Link href="/trips" className="py-2">

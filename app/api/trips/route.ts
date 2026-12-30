@@ -26,19 +26,31 @@ function parseTrip({ name, startDate, endDate }: Record<string, unknown>): TripI
   );
 }
 
-async function findOverlap(userId: string, trip: TripInput, ignoreId?: string) {
-  return prisma.trip.findFirst({
-    where: {
-      userId,
-      id: ignoreId ? { not: ignoreId } : undefined,
-      startDate: { lte: trip.endDate },
-      endDate: { gte: trip.startDate },
-    },
+class OverlapError extends Error {}
+
+/**
+ * Create a trip, or change the one with the given id, unless it overlaps another.
+ * Writing before checking makes SQLite run simultaneous saves one after the other,
+ * so two overlapping trips cannot both pass the check.
+ */
+async function saveTrip(userId: string, input: TripInput, id?: string) {
+  return prisma.$transaction(async (tx) => {
+    const trip = id
+      ? await tx.trip.update({ where: { id }, data: input })
+      : await tx.trip.create({ data: { ...input, userId } });
+    const overlap = await tx.trip.findFirst({
+      where: {
+        userId,
+        id: { not: trip.id },
+        startDate: { lte: trip.endDate },
+        endDate: { gte: trip.startDate },
+      },
+    });
+    // Throwing undoes the write
+    if (overlap) throw new OverlapError(`These dates overlap with "${overlap.name}".`);
+    return trip;
   });
 }
-
-const overlapResponse = (name: string) =>
-  NextResponse.json({ error: `These dates overlap with "${name}".` }, { status: 409 });
 
 export async function GET() {
   try {
@@ -73,13 +85,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: input }, { status: 400 });
     }
 
-    const overlap = await findOverlap(session.user.id, input);
-    if (overlap) return overlapResponse(overlap.name);
-
-    const trip = await prisma.trip.create({ data: { ...input, userId: session.user.id } });
+    const trip = await saveTrip(session.user.id, input);
 
     return NextResponse.json(trip, { status: 201 });
   } catch (error) {
+    if (error instanceof OverlapError) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
+    }
     console.error('Error creating trip:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
@@ -111,13 +123,13 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'Trip not found' }, { status: 404 });
     }
 
-    const overlap = await findOverlap(session.user.id, input, id);
-    if (overlap) return overlapResponse(overlap.name);
-
-    const trip = await prisma.trip.update({ where: { id }, data: input });
+    const trip = await saveTrip(session.user.id, input, id);
 
     return NextResponse.json(trip);
   } catch (error) {
+    if (error instanceof OverlapError) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
+    }
     console.error('Error updating trip:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

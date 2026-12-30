@@ -5,13 +5,10 @@ import { LoadState } from '@/components/trips/LoadState';
 import { TripTimeline } from '@/components/trips/TripTimeline';
 import { useTripData } from '@/components/trips/useTripData';
 import { countNights, formatRange, summarize, toNights } from '@/lib/trips';
-import { formatDate } from '@/lib/utils';
 
 export default function TripsPage() {
-  const { data, error, load } = useTripData();
+  const { data, today, error, load } = useTripData();
   if (!data) return <LoadState error={error} onRetry={load} />;
-
-  const today = formatDate(new Date());
 
   return (
     <div className="mx-auto max-w-lg">

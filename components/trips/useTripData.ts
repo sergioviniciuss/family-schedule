@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import type { Location, SleepEntry, Trip } from '@/types';
+import { formatDate } from '@/lib/utils';
 
 interface TripData {
   trips: Trip[];
@@ -35,6 +36,7 @@ async function loadTripData(): Promise<TripData> {
 /** Load all trips with their nights, and keep them fresh when the page is opened again. */
 export function useTripData() {
   const [data, setData] = React.useState<TripData | null>(null);
+  const [today, setToday] = React.useState(() => formatDate(new Date()));
   const [error, setError] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
   // Changes with every load and save, so that an older response cannot undo a newer one
@@ -42,6 +44,7 @@ export function useTripData() {
   const savingRef = React.useRef(false);
 
   const load = React.useCallback(async () => {
+    setToday(formatDate(new Date()));
     if (savingRef.current) return;
     const current = ++version.current;
     try {
@@ -62,8 +65,21 @@ export function useTripData() {
       if (document.visibilityState === 'visible') load();
     };
     document.addEventListener('visibilitychange', handleVisible);
+
+    let timer: ReturnType<typeof setTimeout>;
+    const refreshAtMidnight = () => {
+      const now = new Date();
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      timer = setTimeout(() => {
+        load();
+        refreshAtMidnight();
+      }, midnight.getTime() - now.getTime());
+    };
+    refreshAtMidnight();
+
     return () => {
       version.current += 1;
+      clearTimeout(timer);
       document.removeEventListener('visibilitychange', handleVisible);
     };
   }, [load]);
@@ -102,5 +118,5 @@ export function useTripData() {
     }
   };
 
-  return { data, error, saving, load, saveNights };
+  return { data, today, error, saving, load, saveNights };
 }

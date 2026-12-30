@@ -22,6 +22,7 @@ const stay = (locationId: string, from: string, to: string) =>
   Array.from({ length: countNights(from, to) }, (_, i) => ({ locationId, date: addDays(from, i) }));
 
 let entries: { locationId: string; date: string }[];
+let trips: (typeof trip)[];
 let puts: unknown[];
 let putResponse: (() => Response | Promise<Response>) | null;
 
@@ -33,12 +34,13 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 30, 0, 30) });
   push.mockClear();
   entries = stay('a', '2026-12-18', '2026-12-26');
+  trips = [trip];
   puts = [];
   putResponse = null;
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, options?: RequestInit) => {
-      if (url === '/api/trips') return json([trip]);
+      if (url === '/api/trips') return json(trips);
       if (url === '/api/locations') return json(locations);
       if (url.startsWith('/api/sleep-entries?')) return json(entries);
       if (url === '/api/sleep-entries/range') {
@@ -143,6 +145,43 @@ describe('Trip page', () => {
       await screen.findByRole('button', { name: /^31 December, not logged, today$/ })
     ).toBeInTheDocument();
     expect(day(/^30 December, Parents$/)).toBeInTheDocument();
+  });
+
+  it('should move on to the new day at midnight while the page stays open', async () => {
+    // Fake timers that are already on ignore new options
+    vi.useRealTimers();
+    vi.useFakeTimers({
+      toFake: ['Date', 'setTimeout', 'clearTimeout'],
+      now: new Date(2026, 11, 30, 23, 59),
+    });
+    render(<TripPage />);
+    await act(async () => void (await vi.advanceTimersByTimeAsync(10)));
+    expect(day(/^30 December, not logged, today$/)).toBeInTheDocument();
+
+    await act(async () => void (await vi.advanceTimersByTimeAsync(2 * 60_000)));
+    expect(day(/^31 December, not logged, today$/)).toBeInTheDocument();
+    await act(async () => void (await vi.advanceTimersByTimeAsync(24 * 60 * 60_000)));
+    expect(day(/^1 January, not logged, today$/)).toBeInTheDocument();
+  });
+
+  it('should drop a selection that is no longer inside the trip', async () => {
+    await openTrip();
+    await click(day(/^20 January/));
+    await click(day(/^24 January/));
+    expect(bar().getByText(/20 Jan – 24 Jan/)).toBeInTheDocument();
+
+    trips = [{ ...trip, endDate: '2027-01-22' }];
+    await act(async () => void document.dispatchEvent(new Event('visibilitychange')));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /^24 January/ })).not.toBeInTheDocument()
+    );
+    expect(screen.queryByRole('region', { name: 'Selected nights' })).not.toBeInTheDocument();
+  });
+
+  it('should warn before replacing a single night', async () => {
+    await openTrip();
+    await click(day(/^20 December/));
+    expect(bar().getByText(/1 night already logged here will be replaced/)).toBeInTheDocument();
   });
 
   it('should offer to try again when loading fails', async () => {
