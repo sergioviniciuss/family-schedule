@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   formatDate,
-  getDateRange,
   isValidDate,
   cn,
   parseLocalDate,
@@ -20,28 +19,22 @@ describe('utils', () => {
     });
 
     it('should handle different date formats', () => {
-      const date = new Date('2024-12-31');
+      const date = new Date(2024, 11, 31);
       expect(formatDate(date)).toBe('2024-12-31');
     });
-  });
 
-  describe('getDateRange', () => {
-    it('should return date range for last N days', () => {
-      const range = getDateRange(30);
-      expect(range.from).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(range.to).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    });
-
-    it('should have from date N days before to date', () => {
-      const range = getDateRange(7);
-      const from = new Date(range.from);
-      const to = new Date(range.to);
-      const diffDays = Math.floor((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24));
-      expect(diffDays).toBe(7);
+    it.each([0, 23])('should keep the local calendar day at %i:30', (hour) => {
+      expect(formatDate(new Date(2024, 0, 15, hour, 30))).toBe('2024-01-15');
     });
   });
 
   describe('isValidDate', () => {
+    it('should return false for a day the month does not have', () => {
+      expect(isValidDate('2026-02-30')).toBe(false);
+      expect(isValidDate('2026-04-31')).toBe(false);
+      expect(isValidDate('2028-02-29')).toBe(true);
+    });
+
     it('should return true for valid YYYY-MM-DD format', () => {
       expect(isValidDate('2024-01-15')).toBe(true);
       expect(isValidDate('2024-12-31')).toBe(true);
@@ -58,10 +51,6 @@ describe('utils', () => {
 
     it('should return false for invalid dates', () => {
       expect(isValidDate('2024-13-01')).toBe(false);
-      // Note: JavaScript Date constructor is lenient and rolls over invalid dates
-      // '2024-02-30' becomes '2024-03-01', so it's technically a valid date string
-      // The current implementation validates format and parseability, not calendar validity
-      expect(isValidDate('2024-02-30')).toBe(true); // This is the actual behavior
     });
   });
 

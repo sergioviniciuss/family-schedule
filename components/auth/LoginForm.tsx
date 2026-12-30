@@ -47,7 +47,7 @@ export const LoginForm = ({ mode, onModeChange }: LoginFormProps) => {
           throw new Error('Registration successful but login failed');
         }
 
-        router.push('/dashboard');
+        router.push('/trips');
         router.refresh();
       } else {
         const result = await signIn('credentials', {
@@ -56,11 +56,15 @@ export const LoginForm = ({ mode, onModeChange }: LoginFormProps) => {
           redirect: false,
         });
 
+        if (result?.error === 'RateLimited') {
+          throw new Error('Too many attempts. Please try again later.');
+        }
+
         if (result?.error) {
           throw new Error('Invalid email or password');
         }
 
-        router.push('/dashboard');
+        router.push('/trips');
         router.refresh();
       }
     } catch (err) {
@@ -119,7 +123,7 @@ export const LoginForm = ({ mode, onModeChange }: LoginFormProps) => {
             onClick={() => onModeChange('register')}
             className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
           >
-            Don't have an account? Sign up
+            Don&apos;t have an account? Sign up
           </button>
         ) : (
           <button

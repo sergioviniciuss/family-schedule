@@ -19,6 +19,22 @@ model User {
 
   locations   Location[]
   sleepEntries SleepEntry[]
+  trips        Trip[]
+}
+
+// A trip is only a date range: its nights are the sleep entries between the dates
+model Trip {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  startDate String   // First night (YYYY-MM-DD)
+  endDate   String   // Last night (YYYY-MM-DD)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Location {
@@ -26,6 +42,8 @@ model Location {
   userId    String
   name      String
   color     String?
+  // False for places such as hotels, which are left out of the balance hint
+  countsTowardsBalance Boolean @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

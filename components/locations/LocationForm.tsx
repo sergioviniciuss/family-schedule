@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/Input';
 
 interface LocationFormProps {
   location?: Location;
-  onSave: (name: string, color: string) => void;
+  onSave: (name: string, color: string, countsTowardsBalance: boolean) => void;
   onCancel: () => void;
   isLoading?: boolean;
 }
@@ -15,11 +15,14 @@ interface LocationFormProps {
 export const LocationForm = ({ location, onSave, onCancel, isLoading }: LocationFormProps) => {
   const [name, setName] = React.useState(location?.name || '');
   const [color, setColor] = React.useState(location?.color || '#3b82f6');
+  const [countsTowardsBalance, setCountsTowardsBalance] = React.useState(
+    location?.countsTowardsBalance ?? true
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (name.trim()) {
-      onSave(name.trim(), color);
+      onSave(name.trim(), color, countsTowardsBalance);
     }
   };
 
@@ -63,6 +66,24 @@ export const LocationForm = ({ location, onSave, onCancel, isLoading }: Location
           />
         </div>
       </div>
+
+      <label className="flex min-h-11 items-start gap-3 py-2 text-sm">
+        <input
+          type="checkbox"
+          checked={countsTowardsBalance}
+          onChange={(e) => setCountsTowardsBalance(e.target.checked)}
+          disabled={isLoading}
+          aria-describedby="balance-help"
+          className="mt-0.5 h-5 w-5"
+        />
+        <span>
+          <span className="block font-medium">Counts towards the balance</span>
+          <span id="balance-help" className="block text-gray-600 dark:text-gray-400">
+            Turn this off for places such as a hotel. The balance hint needs exactly two locations
+            that count.
+          </span>
+        </span>
+      </label>
 
       <div className="flex gap-2">
         <Button type="submit" disabled={isLoading || !name.trim()}>

@@ -5,9 +5,16 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/**
+ * Format a date as YYYY-MM-DD using its local calendar day.
+ * toISOString() would give the UTC day, which can be the day before or after.
+ */
 export function formatDate(date: Date | string): string {
-  const d = typeof date === 'string' ? new Date(date) : date;
-  return d.toISOString().split('T')[0];
+  const d = typeof date === 'string' ? normalizeToLocalDate(date) : date;
+  const year = String(d.getFullYear()).padStart(4, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 /**
@@ -42,20 +49,11 @@ export function normalizeToLocalDate(date: Date | string): Date {
   return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
 }
 
-export function getDateRange(days: number): { from: string; to: string } {
-  const to = new Date();
-  const from = new Date();
-  from.setDate(from.getDate() - days);
-  return {
-    from: formatDate(from),
-    to: formatDate(to),
-  };
-}
-
 export function isValidDate(dateString: string): boolean {
   const regex = /^\d{4}-\d{2}-\d{2}$/;
   if (!regex.test(dateString)) return false;
   const date = new Date(dateString);
-  return date instanceof Date && !isNaN(date.getTime());
+  // A day the month does not have, such as 30 February, rolls over to the next month
+  return !isNaN(date.getTime()) && date.toISOString().startsWith(dateString);
 }
 

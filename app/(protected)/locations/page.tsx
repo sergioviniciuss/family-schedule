@@ -32,13 +32,13 @@ export default function LocationsPage() {
     fetchLocations();
   }, []);
 
-  const handleCreate = async (name: string, color: string) => {
+  const handleCreate = async (name: string, color: string, countsTowardsBalance: boolean) => {
     setSaving(true);
     try {
       const response = await fetch('/api/locations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, color }),
+        body: JSON.stringify({ name, color, countsTowardsBalance }),
       });
 
       if (response.ok) {
@@ -56,7 +56,7 @@ export default function LocationsPage() {
     }
   };
 
-  const handleUpdate = async (name: string, color: string) => {
+  const handleUpdate = async (name: string, color: string, countsTowardsBalance: boolean) => {
     if (!editingLocation) return;
 
     setSaving(true);
@@ -64,7 +64,7 @@ export default function LocationsPage() {
       const response = await fetch('/api/locations', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: editingLocation.id, name, color }),
+        body: JSON.stringify({ id: editingLocation.id, name, color, countsTowardsBalance }),
       });
 
       if (response.ok) {
@@ -164,7 +164,14 @@ export default function LocationsPage() {
                   key={location.id}
                   className="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg"
                 >
-                  <LocationBadge location={location} size="lg" />
+                  <div>
+                    <LocationBadge location={location} size="lg" />
+                    {!location.countsTowardsBalance && (
+                      <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                        Not counted towards the balance
+                      </p>
+                    )}
+                  </div>
                   <div className="flex gap-2">
                     <Button
                       type="button"

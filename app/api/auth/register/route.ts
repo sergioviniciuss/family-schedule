@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
+import { createRateLimiter, getClientIp } from '@/lib/rate-limit';
+
+const registrationsByIp = createRateLimiter({ limit: 5, windowMs: 60 * 60 * 1000 });
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,6 +18,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Password must be at least 6 characters' },
         { status: 400 }
+      );
+    }
+
+    const rateLimit = registrationsByIp.consume(
+      getClientIp(request.headers.get('x-forwarded-for'))
+    );
+
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: 'Too many attempts. Please try again later.' },
+        { status: 429, headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) } }
       );
     }
 
